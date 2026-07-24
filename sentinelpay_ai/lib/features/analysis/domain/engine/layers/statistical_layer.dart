@@ -75,6 +75,7 @@ class StatisticalLayer implements IntelligenceLayer {
           : TraceStatus.skipped,
         durationMs: stopwatch.elapsedMilliseconds,
         timestamp: DateTime.now(),
+        details: factors.map((f) => f.description).toList(),
       ),
     );
   }

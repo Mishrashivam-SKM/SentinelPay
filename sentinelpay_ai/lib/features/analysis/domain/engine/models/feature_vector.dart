@@ -1,6 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'feature_vector.freezed.dart';
+part 'feature_vector.g.dart';
 
 /// Extracted signals used by the Fraud Intelligence Engine.
 @freezed
@@ -43,4 +44,5 @@ class FeatureVector with _$FeatureVector {
     @Default([]) List<DateTime> communityReportDates,
   }) = _FeatureVector;
 
+  factory FeatureVector.fromJson(Map<String, dynamic> json) => _$FeatureVectorFromJson(json);
 }

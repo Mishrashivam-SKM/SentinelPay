@@ -25,6 +25,7 @@ mixin _$AnalysisTrace {
   TraceStatus get status => throw _privateConstructorUsedError;
   int get durationMs => throw _privateConstructorUsedError;
   DateTime get timestamp => throw _privateConstructorUsedError;
+  List<String> get details => throw _privateConstructorUsedError;
 
   /// Serializes this AnalysisTrace to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -47,7 +48,8 @@ abstract class $AnalysisTraceCopyWith<$Res> {
       String description,
       TraceStatus status,
       int durationMs,
-      DateTime timestamp});
+      DateTime timestamp,
+      List<String> details});
 }
 
 /// @nodoc
@@ -70,6 +72,7 @@ class _$AnalysisTraceCopyWithImpl<$Res, $Val extends AnalysisTrace>
     Object? status = null,
     Object? durationMs = null,
     Object? timestamp = null,
+    Object? details = null,
   }) {
     return _then(_value.copyWith(
       title: null == title
@@ -92,6 +95,10 @@ class _$AnalysisTraceCopyWithImpl<$Res, $Val extends AnalysisTrace>
           ? _value.timestamp
           : timestamp // ignore: cast_nullable_to_non_nullable
               as DateTime,
+      details: null == details
+          ? _value.details
+          : details // ignore: cast_nullable_to_non_nullable
+              as List<String>,
     ) as $Val);
   }
 }
@@ -109,7 +116,8 @@ abstract class _$$AnalysisTraceImplCopyWith<$Res>
       String description,
       TraceStatus status,
       int durationMs,
-      DateTime timestamp});
+      DateTime timestamp,
+      List<String> details});
 }
 
 /// @nodoc
@@ -130,6 +138,7 @@ class __$$AnalysisTraceImplCopyWithImpl<$Res>
     Object? status = null,
     Object? durationMs = null,
     Object? timestamp = null,
+    Object? details = null,
   }) {
     return _then(_$AnalysisTraceImpl(
       title: null == title
@@ -152,6 +161,10 @@ class __$$AnalysisTraceImplCopyWithImpl<$Res>
           ? _value.timestamp
           : timestamp // ignore: cast_nullable_to_non_nullable
               as DateTime,
+      details: null == details
+          ? _value._details
+          : details // ignore: cast_nullable_to_non_nullable
+              as List<String>,
     ));
   }
 }
@@ -164,7 +177,9 @@ class _$AnalysisTraceImpl implements _AnalysisTrace {
       required this.description,
       required this.status,
       required this.durationMs,
-      required this.timestamp});
+      required this.timestamp,
+      final List<String> details = const []})
+      : _details = details;
 
   factory _$AnalysisTraceImpl.fromJson(Map<String, dynamic> json) =>
       _$$AnalysisTraceImplFromJson(json);
@@ -179,10 +194,18 @@ class _$AnalysisTraceImpl implements _AnalysisTrace {
   final int durationMs;
   @override
   final DateTime timestamp;
+  final List<String> _details;
+  @override
+  @JsonKey()
+  List<String> get details {
+    if (_details is EqualUnmodifiableListView) return _details;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_details);
+  }
 
   @override
   String toString() {
-    return 'AnalysisTrace(title: $title, description: $description, status: $status, durationMs: $durationMs, timestamp: $timestamp)';
+    return 'AnalysisTrace(title: $title, description: $description, status: $status, durationMs: $durationMs, timestamp: $timestamp, details: $details)';
   }
 
   @override
@@ -197,13 +220,14 @@ class _$AnalysisTraceImpl implements _AnalysisTrace {
             (identical(other.durationMs, durationMs) ||
                 other.durationMs == durationMs) &&
             (identical(other.timestamp, timestamp) ||
-                other.timestamp == timestamp));
+                other.timestamp == timestamp) &&
+            const DeepCollectionEquality().equals(other._details, _details));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(
-      runtimeType, title, description, status, durationMs, timestamp);
+  int get hashCode => Object.hash(runtimeType, title, description, status,
+      durationMs, timestamp, const DeepCollectionEquality().hash(_details));
 
   /// Create a copy of AnalysisTrace
   /// with the given fields replaced by the non-null parameter values.
@@ -227,7 +251,8 @@ abstract class _AnalysisTrace implements AnalysisTrace {
       required final String description,
       required final TraceStatus status,
       required final int durationMs,
-      required final DateTime timestamp}) = _$AnalysisTraceImpl;
+      required final DateTime timestamp,
+      final List<String> details}) = _$AnalysisTraceImpl;
 
   factory _AnalysisTrace.fromJson(Map<String, dynamic> json) =
       _$AnalysisTraceImpl.fromJson;
@@ -242,6 +267,8 @@ abstract class _AnalysisTrace implements AnalysisTrace {
   int get durationMs;
   @override
   DateTime get timestamp;
+  @override
+  List<String> get details;
 
   /// Create a copy of AnalysisTrace
   /// with the given fields replaced by the non-null parameter values.

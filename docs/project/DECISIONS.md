@@ -36,6 +36,10 @@ This document records all significant architectural and implementation decisions
 | ADR-010 | Supabase Free for Community Data | ACCEPTED | 2026-07-24 |
 | ADR-011 | Routing Architecture Migration (go_router) | ACCEPTED | 2026-07-24 |
 | ADR-012 | Premium Analysis UI & Explainability Components | ACCEPTED | 2026-07-24 |
+| ADR-013 | AnalysisSession as Immutable Aggregate Root | ACCEPTED | 2026-07-24 |
+| ADR-014 | Hybrid Persistence (Relational + JSON) | ACCEPTED | 2026-07-24 |
+| ADR-015 | Architecture Freeze after M7 | ACCEPTED | 2026-07-24 |
+| ADR-016 | Never Fabricate Intelligence | ACCEPTED | 2026-07-24 |
 
 ---
 
@@ -494,5 +498,76 @@ For Milestone 6 (Premium AI Analysis Experience), the UI needed to vividly displ
 
 ---
 
-**Status**: 10 decisions recorded  
-**Next**: Document implementation-specific decisions as they arise
+## ADR-013: AnalysisSession as Immutable Aggregate Root
+
+**Date**: 2026-07-24  
+**Status**: ACCEPTED
+
+### Context
+Multiple features (Dashboard, History, Analysis Replay, future ML) all need access to the same analysis data. Without a single source of truth, data would be scattered across disparate models.
+
+### Decision
+Introduce `AnalysisSession` as the immutable aggregate root using `freezed`. All downstream features consume `AnalysisSession` rather than querying raw database tables.
+
+### Consequences
+- ✅ Single canonical model for all analysis data.
+- ✅ Immutability guarantees data integrity.
+- ⚠️ Requires careful serialization for hybrid persistence.
+
+---
+
+## ADR-014: Hybrid Persistence (Relational + JSON)
+
+**Date**: 2026-07-24  
+**Status**: ACCEPTED
+
+### Context
+`AnalysisSession` contains both frequently queried scalar fields (risk_level, risk_score, created_at) and highly dynamic structures (feature_vector, analysis_trace, confidence_breakdown).
+
+### Decision
+Persist scalar fields as indexed relational columns for efficient SQL queries. Persist dynamic structures as JSON text columns for schema flexibility and minimal migrations.
+
+### Consequences
+- ✅ Efficient dashboard aggregation queries.
+- ✅ No schema migration needed when dynamic structures evolve.
+- ⚠️ JSON columns not queryable via SQL WHERE clauses (acceptable tradeoff).
+
+---
+
+## ADR-015: Architecture Freeze after M7
+
+**Date**: 2026-07-24  
+**Status**: ACCEPTED
+
+### Context
+After M7, the core architecture (entities, repositories, database schema, DI graph) was stable. Further changes risked introducing regressions with diminishing returns.
+
+### Decision
+Freeze the architecture. No new entities, aggregates, migrations, database changes, or repository redesigns. Only product features built on top of the existing architecture.
+
+### Consequences
+- ✅ Stability and predictability for remaining milestones.
+- ✅ Reduced risk of regressions.
+- ⚠️ Some features (Device Trust, Community Alerts) cannot display real data until the engine is extended post-demo.
+
+---
+
+## ADR-016: Never Fabricate Intelligence
+
+**Date**: 2026-07-24  
+**Status**: ACCEPTED
+
+### Context
+Dashboard metrics like Device Trust and Community Alerts are not currently produced by the Fraud Intelligence Engine. Fabricating values would erode user trust.
+
+### Decision
+Display "Unavailable" or "No Data Yet" with informational tooltips for any metric not explicitly produced by the existing engine. Never derive, estimate, or fabricate intelligence signals.
+
+### Consequences
+- ✅ Preserves user trust and intellectual honesty.
+- ⚠️ Some dashboard cards appear incomplete until the engine is extended.
+
+---
+
+**Status**: 16 decisions recorded  
+**Last Updated**: 2026-07-25

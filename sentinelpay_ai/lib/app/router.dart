@@ -8,8 +8,11 @@ import '../features/auth/presentation/pages/splash_page.dart';
 import '../features/auth/presentation/pages/onboarding_page.dart';
 import '../features/auth/presentation/pages/auth_page.dart';
 import '../features/scanner/presentation/pages/qr_scanner_page.dart';
+import '../features/dashboard/presentation/pages/dashboard_page.dart';
 import '../features/analysis/presentation/pages/analysis_page.dart';
-import '../features/analysis/domain/entities/risk_analysis_entity.dart';
+import '../features/analysis/domain/engine/models/analysis_session.dart';
+import '../features/history/presentation/pages/history_page.dart';
+import '../features/community/presentation/pages/community_page.dart';
 
 class AppRouter {
   AppRouter._();
@@ -21,7 +24,7 @@ class AppRouter {
   static const String scanner = '/scanner';
   static const String analysis = '/analysis';
   static const String history = '/history';
-  static const String settings = '/settings';
+  static const String community = '/community';
 
   // --- Transition Builders ---
 
@@ -137,7 +140,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRouter.dashboard,
         pageBuilder: (context, state) => AppRouter._fadeRoute(
-          const _PlaceholderPage(title: 'Dashboard'),
+          const DashboardPage(),
           state.pageKey,
         ),
       ),
@@ -151,54 +154,33 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRouter.analysis,
         pageBuilder: (context, state) {
-          final analysis = state.extra as RiskAnalysisEntity?;
-          if (analysis == null) {
+          final session = state.extra as AnalysisSession?;
+          if (session == null) {
             return AppRouter._fadeRoute(const _ErrorRoutePage(), state.pageKey);
           }
           return AppRouter._fadeRoute(
-            AnalysisPage(analysis: analysis),
+            AnalysisPage(session: session),
             state.pageKey,
           );
         },
       ),
       GoRoute(
         path: AppRouter.history,
-        pageBuilder: (context, state) => MaterialPage<void>(
-          key: state.pageKey,
-          child: const _PlaceholderPage(title: 'Transaction History'),
+        pageBuilder: (context, state) => AppRouter._fadeRoute(
+          const HistoryPage(),
+          state.pageKey,
         ),
       ),
       GoRoute(
-        path: AppRouter.settings,
-        pageBuilder: (context, state) => MaterialPage<void>(
-          key: state.pageKey,
-          child: const _PlaceholderPage(title: 'Settings'),
+        path: AppRouter.community,
+        pageBuilder: (context, state) => AppRouter._fadeRoute(
+          const CommunityPage(),
+          state.pageKey,
         ),
       ),
     ],
   );
 });
-
-class _PlaceholderPage extends StatelessWidget {
-  final String title;
-
-  const _PlaceholderPage({required this.title});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: Center(
-        child: Semantics(
-          label: '$title page',
-          child: Text(
-            title,
-            style: Theme.of(context).textTheme.headlineMedium,
-          ),
-        ),
-      ),
-    );
-  }
-}
 
 class _ErrorRoutePage extends StatelessWidget {
   const _ErrorRoutePage();

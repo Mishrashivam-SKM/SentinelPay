@@ -13,6 +13,10 @@ _$AnalysisTraceImpl _$$AnalysisTraceImplFromJson(Map<String, dynamic> json) =>
       status: $enumDecode(_$TraceStatusEnumMap, json['status']),
       durationMs: (json['durationMs'] as num).toInt(),
       timestamp: DateTime.parse(json['timestamp'] as String),
+      details: (json['details'] as List<dynamic>?)
+              ?.map((e) => e as String)
+              .toList() ??
+          const [],
     );
 
 Map<String, dynamic> _$$AnalysisTraceImplToJson(_$AnalysisTraceImpl instance) =>
@@ -22,6 +26,7 @@ Map<String, dynamic> _$$AnalysisTraceImplToJson(_$AnalysisTraceImpl instance) =>
       'status': _$TraceStatusEnumMap[instance.status]!,
       'durationMs': instance.durationMs,
       'timestamp': instance.timestamp.toIso8601String(),
+      'details': instance.details,
     };
 
 const _$TraceStatusEnumMap = {

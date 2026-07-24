@@ -1,6 +1,8 @@
 import 'package:sentinelpay_ai/features/history/domain/entities/transaction_entity.dart';
 import 'package:sentinelpay_ai/core/constants/risk_levels.dart';
+import 'package:sentinelpay_ai/features/analysis/domain/engine/models/analysis_session.dart';
 import 'package:sentinelpay_ai/features/analysis/domain/entities/risk_analysis_entity.dart';
+import 'package:uuid/uuid.dart';
 import 'core/confidence_engine.dart';
 import 'core/explainability_engine.dart';
 import 'core/risk_fusion_engine.dart';
@@ -40,8 +42,8 @@ class FraudIntelligenceEngine {
         _explainabilityEngine = explainabilityEngine ?? ExplainabilityEngine(),
         _confidenceEngine = confidenceEngine ?? ConfidenceEngine();
 
-  /// Analyzes a transaction and returns a unified Domain Entity.
-  Future<RiskAnalysisEntity> analyzeTransaction(TransactionEntity transaction) async {
+  /// Analyzes a transaction and returns a unified AnalysisSession.
+  Future<AnalysisSession> analyzeTransaction(TransactionEntity transaction) async {
     final mainStopwatch = Stopwatch()..start();
     final List<AnalysisTrace> allTraces = [];
 
@@ -82,8 +84,8 @@ class FraudIntelligenceEngine {
     mainStopwatch.stop();
 
     // 6. Map to Domain Entity
-    return RiskAnalysisEntity(
-      id: 'analysis-${transaction.id}',
+    final riskAnalysis = RiskAnalysisEntity(
+      id: 'ra-${transaction.id}',
       transactionId: transaction.id,
       riskScore: fusedScore.overallScore,
       riskLevel: _mapScoreToLevel(fusedScore.overallScore),
@@ -94,6 +96,28 @@ class FraudIntelligenceEngine {
       totalExecutionTimeMs: mainStopwatch.elapsedMilliseconds,
       confidenceScore: confidence,
       confidenceReasoning: reasoning,
+      createdAt: DateTime.now(),
+    );
+
+    return AnalysisSession(
+      id: const Uuid().v4(),
+      transactionId: transaction.id,
+      riskAnalysisId: riskAnalysis.id,
+      engineVersion: '2.0.0',
+      rulesetVersion: '1.0.0',
+      startedAt: DateTime.now().subtract(Duration(milliseconds: mainStopwatch.elapsedMilliseconds)),
+      completedAt: DateTime.now(),
+      executionTimeMs: mainStopwatch.elapsedMilliseconds,
+      riskLevel: riskAnalysis.riskLevel.toString().split('.').last.toUpperCase(),
+      riskScore: riskAnalysis.riskScore,
+      confidenceScore: riskAnalysis.confidenceScore,
+      userDecision: null, // Pending user input
+      featureVector: featureVector,
+      riskAnalysis: riskAnalysis,
+      analysisTrace: allTraces,
+      confidenceBreakdown: {'fusion': confidence}, // Simplified for now
+      intelligenceSources: ['rule_based', 'statistical', 'device_intelligence', 'community_intelligence'],
+      metadata: {},
       createdAt: DateTime.now(),
     );
   }

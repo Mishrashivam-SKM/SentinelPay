@@ -20,7 +20,7 @@ mixin _$ScannerState {
   TResult when<TResult extends Object?>({
     required TResult Function() scanning,
     required TResult Function(TransactionEntity transaction) processing,
-    required TResult Function(RiskAnalysisEntity result) success,
+    required TResult Function(AnalysisSession result) success,
     required TResult Function(String message) error,
   }) =>
       throw _privateConstructorUsedError;
@@ -28,7 +28,7 @@ mixin _$ScannerState {
   TResult? whenOrNull<TResult extends Object?>({
     TResult? Function()? scanning,
     TResult? Function(TransactionEntity transaction)? processing,
-    TResult? Function(RiskAnalysisEntity result)? success,
+    TResult? Function(AnalysisSession result)? success,
     TResult? Function(String message)? error,
   }) =>
       throw _privateConstructorUsedError;
@@ -36,7 +36,7 @@ mixin _$ScannerState {
   TResult maybeWhen<TResult extends Object?>({
     TResult Function()? scanning,
     TResult Function(TransactionEntity transaction)? processing,
-    TResult Function(RiskAnalysisEntity result)? success,
+    TResult Function(AnalysisSession result)? success,
     TResult Function(String message)? error,
     required TResult orElse(),
   }) =>
@@ -132,7 +132,7 @@ class _$ScanningImpl implements _Scanning {
   TResult when<TResult extends Object?>({
     required TResult Function() scanning,
     required TResult Function(TransactionEntity transaction) processing,
-    required TResult Function(RiskAnalysisEntity result) success,
+    required TResult Function(AnalysisSession result) success,
     required TResult Function(String message) error,
   }) {
     return scanning();
@@ -143,7 +143,7 @@ class _$ScanningImpl implements _Scanning {
   TResult? whenOrNull<TResult extends Object?>({
     TResult? Function()? scanning,
     TResult? Function(TransactionEntity transaction)? processing,
-    TResult? Function(RiskAnalysisEntity result)? success,
+    TResult? Function(AnalysisSession result)? success,
     TResult? Function(String message)? error,
   }) {
     return scanning?.call();
@@ -154,7 +154,7 @@ class _$ScanningImpl implements _Scanning {
   TResult maybeWhen<TResult extends Object?>({
     TResult Function()? scanning,
     TResult Function(TransactionEntity transaction)? processing,
-    TResult Function(RiskAnalysisEntity result)? success,
+    TResult Function(AnalysisSession result)? success,
     TResult Function(String message)? error,
     required TResult orElse(),
   }) {
@@ -277,7 +277,7 @@ class _$ProcessingImpl implements _Processing {
   TResult when<TResult extends Object?>({
     required TResult Function() scanning,
     required TResult Function(TransactionEntity transaction) processing,
-    required TResult Function(RiskAnalysisEntity result) success,
+    required TResult Function(AnalysisSession result) success,
     required TResult Function(String message) error,
   }) {
     return processing(transaction);
@@ -288,7 +288,7 @@ class _$ProcessingImpl implements _Processing {
   TResult? whenOrNull<TResult extends Object?>({
     TResult? Function()? scanning,
     TResult? Function(TransactionEntity transaction)? processing,
-    TResult? Function(RiskAnalysisEntity result)? success,
+    TResult? Function(AnalysisSession result)? success,
     TResult? Function(String message)? error,
   }) {
     return processing?.call(transaction);
@@ -299,7 +299,7 @@ class _$ProcessingImpl implements _Processing {
   TResult maybeWhen<TResult extends Object?>({
     TResult Function()? scanning,
     TResult Function(TransactionEntity transaction)? processing,
-    TResult Function(RiskAnalysisEntity result)? success,
+    TResult Function(AnalysisSession result)? success,
     TResult Function(String message)? error,
     required TResult orElse(),
   }) {
@@ -366,7 +366,9 @@ abstract class _$$SuccessImplCopyWith<$Res> {
           _$SuccessImpl value, $Res Function(_$SuccessImpl) then) =
       __$$SuccessImplCopyWithImpl<$Res>;
   @useResult
-  $Res call({RiskAnalysisEntity result});
+  $Res call({AnalysisSession result});
+
+  $AnalysisSessionCopyWith<$Res> get result;
 }
 
 /// @nodoc
@@ -388,8 +390,18 @@ class __$$SuccessImplCopyWithImpl<$Res>
       result: null == result
           ? _value.result
           : result // ignore: cast_nullable_to_non_nullable
-              as RiskAnalysisEntity,
+              as AnalysisSession,
     ));
+  }
+
+  /// Create a copy of ScannerState
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $AnalysisSessionCopyWith<$Res> get result {
+    return $AnalysisSessionCopyWith<$Res>(_value.result, (value) {
+      return _then(_value.copyWith(result: value));
+    });
   }
 }
 
@@ -399,7 +411,7 @@ class _$SuccessImpl implements _Success {
   const _$SuccessImpl({required this.result});
 
   @override
-  final RiskAnalysisEntity result;
+  final AnalysisSession result;
 
   @override
   String toString() {
@@ -430,7 +442,7 @@ class _$SuccessImpl implements _Success {
   TResult when<TResult extends Object?>({
     required TResult Function() scanning,
     required TResult Function(TransactionEntity transaction) processing,
-    required TResult Function(RiskAnalysisEntity result) success,
+    required TResult Function(AnalysisSession result) success,
     required TResult Function(String message) error,
   }) {
     return success(result);
@@ -441,7 +453,7 @@ class _$SuccessImpl implements _Success {
   TResult? whenOrNull<TResult extends Object?>({
     TResult? Function()? scanning,
     TResult? Function(TransactionEntity transaction)? processing,
-    TResult? Function(RiskAnalysisEntity result)? success,
+    TResult? Function(AnalysisSession result)? success,
     TResult? Function(String message)? error,
   }) {
     return success?.call(result);
@@ -452,7 +464,7 @@ class _$SuccessImpl implements _Success {
   TResult maybeWhen<TResult extends Object?>({
     TResult Function()? scanning,
     TResult Function(TransactionEntity transaction)? processing,
-    TResult Function(RiskAnalysisEntity result)? success,
+    TResult Function(AnalysisSession result)? success,
     TResult Function(String message)? error,
     required TResult orElse(),
   }) {
@@ -501,10 +513,10 @@ class _$SuccessImpl implements _Success {
 }
 
 abstract class _Success implements ScannerState {
-  const factory _Success({required final RiskAnalysisEntity result}) =
+  const factory _Success({required final AnalysisSession result}) =
       _$SuccessImpl;
 
-  RiskAnalysisEntity get result;
+  AnalysisSession get result;
 
   /// Create a copy of ScannerState
   /// with the given fields replaced by the non-null parameter values.
@@ -583,7 +595,7 @@ class _$ErrorImpl implements _Error {
   TResult when<TResult extends Object?>({
     required TResult Function() scanning,
     required TResult Function(TransactionEntity transaction) processing,
-    required TResult Function(RiskAnalysisEntity result) success,
+    required TResult Function(AnalysisSession result) success,
     required TResult Function(String message) error,
   }) {
     return error(message);
@@ -594,7 +606,7 @@ class _$ErrorImpl implements _Error {
   TResult? whenOrNull<TResult extends Object?>({
     TResult? Function()? scanning,
     TResult? Function(TransactionEntity transaction)? processing,
-    TResult? Function(RiskAnalysisEntity result)? success,
+    TResult? Function(AnalysisSession result)? success,
     TResult? Function(String message)? error,
   }) {
     return error?.call(message);
@@ -605,7 +617,7 @@ class _$ErrorImpl implements _Error {
   TResult maybeWhen<TResult extends Object?>({
     TResult Function()? scanning,
     TResult Function(TransactionEntity transaction)? processing,
-    TResult Function(RiskAnalysisEntity result)? success,
+    TResult Function(AnalysisSession result)? success,
     TResult Function(String message)? error,
     required TResult orElse(),
   }) {

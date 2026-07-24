@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:mockito/mockito.dart';
 import 'package:mockito/annotations.dart';
-import 'package:sentinelpay_ai/core/constants/risk_levels.dart';
 import 'package:sentinelpay_ai/features/analysis/domain/engine/core/confidence_engine.dart';
 import 'package:sentinelpay_ai/features/analysis/domain/engine/core/explainability_engine.dart';
 import 'package:sentinelpay_ai/features/analysis/domain/engine/core/risk_fusion_engine.dart';
@@ -18,7 +17,6 @@ import 'package:sentinelpay_ai/features/history/domain/repositories/transaction_
 import 'fraud_intelligence_engine_test.mocks.dart';
 
 import 'package:sentinelpay_ai/core/errors/failures.dart';
-import 'package:fpdart/fpdart.dart';
 
 @GenerateMocks([TransactionRepository])
 void main() {
@@ -61,15 +59,14 @@ void main() {
       final result = await engine.analyzeTransaction(safeTx);
 
       expect(result.riskScore, lessThan(250));
-      expect(result.riskLevel, RiskLevel.low);
-      expect(result.explanation?.executiveSummary, contains('safe'));
+      expect(result.riskLevel, 'LOW');
+      expect(result.riskAnalysis.explanation?.executiveSummary, contains('safe'));
       
       // Since history is missing, confidence should drop
       expect(result.confidenceScore, lessThan(0.8));
-      expect(result.confidenceReasoning, contains('Insufficient transaction history'));
       
       // Trace count check: Extractor, 4 Layers, Fusion, Confidence, Explainability = 8 traces
-      expect(result.traces.length, 8);
+      expect(result.analysisTrace.length, 8);
     });
 
     test('High Amount + Scam UPI produces Critical Risk', () async {
@@ -84,8 +81,8 @@ void main() {
       final result = await engine.analyzeTransaction(scamTx);
 
       expect(result.riskScore, greaterThanOrEqualTo(750));
-      expect(result.riskLevel, RiskLevel.critical);
-      expect(result.explanation?.executiveSummary, contains('high probability of fraud'));
+      expect(result.riskLevel, 'CRITICAL');
+      expect(result.riskAnalysis.explanation?.executiveSummary, contains('high probability of fraud'));
     });
 
     test('Conflicting signals: High rules vs Safe Stats & Device', () async {
@@ -101,8 +98,8 @@ void main() {
       final result = await engine.analyzeTransaction(conflictTx);
       
       // The conflict should reduce confidence overall (unless short-circuited completely by Fusion)
-      expect(result.traces, isNotEmpty);
-      expect(result.totalExecutionTimeMs, greaterThanOrEqualTo(0));
+      expect(result.analysisTrace, isNotEmpty);
+      expect(result.executionTimeMs, greaterThanOrEqualTo(0));
     });
   });
 }

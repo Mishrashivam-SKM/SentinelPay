@@ -67,6 +67,9 @@ dev_dependencies:
   # Testing
   mockito: ^5.4.4
 
+  local_auth_android: any
+  local_auth_darwin: any
+  local_auth_windows: any
 flutter:
   uses-material-design: true
 

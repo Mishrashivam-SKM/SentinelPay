@@ -90,35 +90,58 @@ class _AnalysisTimelineViewState extends State<AnalysisTimelineView> {
           const SizedBox(width: 16),
           // Content
           Expanded(
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: 24.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        trace.title,
-                        style: TextStyle(
-                          color: isActive ? Colors.white : Colors.white54,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      if (isActive)
-                        Text(
-                          '${trace.durationMs}ms',
-                          style: const TextStyle(color: Colors.white54, fontSize: 12),
-                        ),
-                    ],
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  trace.title,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    isActive ? trace.description : 'Awaiting analysis...',
-                    style: TextStyle(color: isActive ? Colors.white70 : Colors.white24, fontSize: 13),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  trace.description,
+                  style: const TextStyle(
+                    color: Colors.white70,
+                    fontSize: 14,
+                  ),
+                ),
+                if (trace.details.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: Colors.black26,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: Colors.white10),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: trace.details.map((detail) {
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 4),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text('• ', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold)),
+                              Expanded(
+                                child: Text(
+                                  detail,
+                                  style: const TextStyle(color: Colors.white70, fontSize: 13),
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }).toList(),
+                    ),
                   ),
                 ],
-              ),
+                const SizedBox(height: 24),
+              ],
             ),
           ),
         ],

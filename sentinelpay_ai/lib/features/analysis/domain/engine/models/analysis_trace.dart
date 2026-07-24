@@ -20,6 +20,7 @@ class AnalysisTrace with _$AnalysisTrace {
     required TraceStatus status,
     required int durationMs,
     required DateTime timestamp,
+    @Default([]) List<String> details,
   }) = _AnalysisTrace;
 
   factory AnalysisTrace.fromJson(Map<String, dynamic> json) =>

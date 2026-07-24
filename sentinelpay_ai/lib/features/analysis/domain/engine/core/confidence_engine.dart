@@ -15,7 +15,7 @@ class ConfidenceEngine {
     final stopwatch = Stopwatch()..start();
     
     double confidence = 1.0;
-    List<String> reasoning = [];
+    final List<String> reasoning = [];
 
     // 1. Historical Data Availability
     if (!vector.hasSufficientHistory) {

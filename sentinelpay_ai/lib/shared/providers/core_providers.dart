@@ -15,6 +15,12 @@ import '../../features/analysis/domain/repositories/risk_repository.dart';
 import '../../features/history/data/datasources/transaction_local_datasource.dart';
 import '../../features/history/data/repositories/transaction_repository_impl.dart';
 import '../../features/history/domain/repositories/transaction_repository.dart';
+import '../../features/analysis/data/datasources/analysis_session_local_datasource.dart';
+import '../../features/analysis/data/repositories/analysis_session_repository_impl.dart';
+import '../../features/analysis/domain/repositories/analysis_session_repository.dart';
+import '../../features/dashboard/data/datasources/dashboard_local_datasource.dart';
+import '../../features/dashboard/data/repositories/dashboard_repository_impl.dart';
+import '../../features/dashboard/domain/repositories/dashboard_repository.dart';
 
 // --- Core Providers ---
 
@@ -60,6 +66,16 @@ final transactionLocalDataSourceProvider = FutureProvider<TransactionLocalDataSo
   return TransactionLocalDataSourceImpl(database: db);
 });
 
+final analysisSessionLocalDataSourceProvider = FutureProvider<AnalysisSessionLocalDataSource>((ref) async {
+  final db = await ref.watch(databaseProvider.future);
+  return AnalysisSessionLocalDataSourceImpl(database: db);
+});
+
+final dashboardLocalDataSourceProvider = FutureProvider<DashboardLocalDataSource>((ref) async {
+  final db = await ref.watch(databaseProvider.future);
+  return DashboardLocalDataSourceImpl(database: db);
+});
+
 // --- Repository Providers ---
 
 final authRepositoryProvider = FutureProvider<AuthRepository>((ref) async {
@@ -79,4 +95,14 @@ final riskRepositoryProvider = FutureProvider<RiskRepository>((ref) async {
 final transactionRepositoryProvider = FutureProvider<TransactionRepository>((ref) async {
   final localDataSource = await ref.watch(transactionLocalDataSourceProvider.future);
   return TransactionRepositoryImpl(localDataSource: localDataSource);
+});
+
+final analysisSessionRepositoryProvider = FutureProvider<AnalysisSessionRepository>((ref) async {
+  final localDataSource = await ref.watch(analysisSessionLocalDataSourceProvider.future);
+  return AnalysisSessionRepositoryImpl(localDataSource: localDataSource);
+});
+
+final dashboardRepositoryProvider = FutureProvider<DashboardRepository>((ref) async {
+  final localDataSource = await ref.watch(dashboardLocalDataSourceProvider.future);
+  return DashboardRepositoryImpl(localDataSource: localDataSource);
 });

@@ -15,6 +15,22 @@ class RiskFactor extends Equatable {
     this.isCritical = false,
   });
 
+  factory RiskFactor.fromJson(Map<String, dynamic> json) {
+    return RiskFactor(
+      description: json['description'] as String,
+      contribution: json['contribution'] as int,
+      isCritical: json['isCritical'] as bool? ?? false,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'description': description,
+      'contribution': contribution,
+      'isCritical': isCritical,
+    };
+  }
+
   @override
   List<Object?> get props => [description, contribution, isCritical];
 }
@@ -64,4 +80,38 @@ class RiskAnalysisEntity extends Equatable {
         confidenceReasoning,
         createdAt,
       ];
+
+  factory RiskAnalysisEntity.fromJson(Map<String, dynamic> json) {
+    return RiskAnalysisEntity(
+      id: json['id'] as String,
+      transactionId: json['transactionId'] as String,
+      riskScore: json['riskScore'] as int,
+      riskLevel: RiskLevel.values.firstWhere((e) => e.toString() == 'RiskLevel.${json['riskLevel']}'),
+      engineVersion: json['engineVersion'] as String,
+      factors: (json['factors'] as List).map((e) => RiskFactor.fromJson(e as Map<String, dynamic>)).toList(),
+      explanation: json['explanation'] != null ? RiskExplanation.fromJson(json['explanation'] as Map<String, dynamic>) : null,
+      traces: (json['traces'] as List?)?.map((e) => AnalysisTrace.fromJson(e as Map<String, dynamic>)).toList() ?? [],
+      totalExecutionTimeMs: json['totalExecutionTimeMs'] as int? ?? 0,
+      confidenceScore: (json['confidenceScore'] as num?)?.toDouble() ?? 1.0,
+      confidenceReasoning: json['confidenceReasoning'] as String? ?? '',
+      createdAt: DateTime.parse(json['createdAt'] as String),
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'transactionId': transactionId,
+      'riskScore': riskScore,
+      'riskLevel': riskLevel.toString().split('.').last,
+      'engineVersion': engineVersion,
+      'factors': factors.map((e) => e.toJson()).toList(),
+      'explanation': explanation?.toJson(),
+      'traces': traces.map((e) => e.toJson()).toList(),
+      'totalExecutionTimeMs': totalExecutionTimeMs,
+      'confidenceScore': confidenceScore,
+      'confidenceReasoning': confidenceReasoning,
+      'createdAt': createdAt.toIso8601String(),
+    };
+  }
 }

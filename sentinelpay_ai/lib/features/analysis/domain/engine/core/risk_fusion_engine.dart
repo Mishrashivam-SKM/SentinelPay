@@ -72,7 +72,7 @@ class RiskFusionEngine {
     // Deduplicate factors by description
     final uniqueFactors = <RiskFactor>{};
     for (var f in allFactors) {
-      bool exists = uniqueFactors.any((element) => element.description == f.description);
+      final bool exists = uniqueFactors.any((element) => element.description == f.description);
       if (!exists) uniqueFactors.add(f);
     }
 

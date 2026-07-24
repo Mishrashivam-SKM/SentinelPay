@@ -39,7 +39,7 @@ class FeatureExtractionLayer {
     double? stdDev;
     double zScore = 0;
     double percentile = 0;
-    bool hasHistory = validHistory.length >= 5;
+    final bool hasHistory = validHistory.length >= 5;
 
     if (hasHistory) {
        final amounts = validHistory.map((t) => t.amount).toList();
@@ -57,7 +57,7 @@ class FeatureExtractionLayer {
          zScore = (transaction.amount == mean) ? 0.0 : (transaction.amount > mean ? 3.0 : -3.0);
        }
        
-       int lowerCount = amounts.where((a) => a <= transaction.amount).length;
+       final int lowerCount = amounts.where((a) => a <= transaction.amount).length;
        percentile = (lowerCount / amounts.length) * 100.0;
     }
 

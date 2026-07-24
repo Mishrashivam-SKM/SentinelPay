@@ -6,7 +6,6 @@ import 'package:sentinelpay_ai/core/errors/exceptions.dart';
 import 'package:sentinelpay_ai/core/errors/failures.dart';
 import 'package:sentinelpay_ai/features/history/data/datasources/transaction_local_datasource.dart';
 import 'package:sentinelpay_ai/features/history/data/models/transaction_model.dart';
-import 'package:sentinelpay_ai/features/history/domain/entities/transaction_entity.dart';
 import 'package:sentinelpay_ai/features/history/data/repositories/transaction_repository_impl.dart';
 
 @GenerateMocks([TransactionLocalDataSource])

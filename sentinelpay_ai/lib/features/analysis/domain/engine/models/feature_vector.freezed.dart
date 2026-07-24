@@ -14,6 +14,10 @@ T _$identity<T>(T value) => value;
 final _privateConstructorUsedError = UnsupportedError(
     'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models');
 
+FeatureVector _$FeatureVectorFromJson(Map<String, dynamic> json) {
+  return _FeatureVector.fromJson(json);
+}
+
 /// @nodoc
 mixin _$FeatureVector {
   /// Standardized Z-score of the transaction amount compared to user history. Null if insufficient history.
@@ -51,6 +55,9 @@ mixin _$FeatureVector {
 
   /// Timestamps of community reports for this beneficiary to calculate time-decay
   List<DateTime> get communityReportDates => throw _privateConstructorUsedError;
+
+  /// Serializes this FeatureVector to a JSON map.
+  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
 
   /// Create a copy of FeatureVector
   /// with the given fields replaced by the non-null parameter values.
@@ -264,7 +271,7 @@ class __$$FeatureVectorImplCopyWithImpl<$Res>
 }
 
 /// @nodoc
-
+@JsonSerializable()
 class _$FeatureVectorImpl implements _FeatureVector {
   const _$FeatureVectorImpl(
       {this.amountZScore,
@@ -280,6 +287,9 @@ class _$FeatureVectorImpl implements _FeatureVector {
       this.hasCommunityData = false,
       final List<DateTime> communityReportDates = const []})
       : _communityReportDates = communityReportDates;
+
+  factory _$FeatureVectorImpl.fromJson(Map<String, dynamic> json) =>
+      _$$FeatureVectorImplFromJson(json);
 
   /// Standardized Z-score of the transaction amount compared to user history. Null if insufficient history.
   @override
@@ -383,6 +393,7 @@ class _$FeatureVectorImpl implements _FeatureVector {
                 .equals(other._communityReportDates, _communityReportDates));
   }
 
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => Object.hash(
       runtimeType,
@@ -406,6 +417,13 @@ class _$FeatureVectorImpl implements _FeatureVector {
   @pragma('vm:prefer-inline')
   _$$FeatureVectorImplCopyWith<_$FeatureVectorImpl> get copyWith =>
       __$$FeatureVectorImplCopyWithImpl<_$FeatureVectorImpl>(this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$$FeatureVectorImplToJson(
+      this,
+    );
+  }
 }
 
 abstract class _FeatureVector implements FeatureVector {
@@ -422,6 +440,9 @@ abstract class _FeatureVector implements FeatureVector {
       final bool hasSufficientHistory,
       final bool hasCommunityData,
       final List<DateTime> communityReportDates}) = _$FeatureVectorImpl;
+
+  factory _FeatureVector.fromJson(Map<String, dynamic> json) =
+      _$FeatureVectorImpl.fromJson;
 
   /// Standardized Z-score of the transaction amount compared to user history. Null if insufficient history.
   @override

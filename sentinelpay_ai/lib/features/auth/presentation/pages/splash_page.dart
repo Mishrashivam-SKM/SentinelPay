@@ -22,7 +22,7 @@ class SplashPage extends ConsumerWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            // Placeholder for actual SVG logo
+            // Brand icon
             const Icon(
               Icons.shield_moon_rounded,
               size: 80,

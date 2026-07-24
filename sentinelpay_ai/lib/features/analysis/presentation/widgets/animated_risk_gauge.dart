@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:sentinelpay_ai/core/constants/app_colors.dart';
 import 'package:sentinelpay_ai/core/constants/risk_levels.dart';
 
@@ -19,23 +20,46 @@ class AnimatedRiskGauge extends StatefulWidget {
 
 class _AnimatedRiskGaugeState extends State<AnimatedRiskGauge> with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
-  late final Animation<double> _animation;
+  late final Animation<double> _needleAnimation;
+  late final Animation<double> _textAnimation;
+  late final Animation<double> _glowAnimation;
+  double _lastHapticValue = 0.0;
 
   @override
   void initState() {
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1500),
+      duration: const Duration(milliseconds: 2500),
     );
     
-    _animation = Tween<double>(begin: 0, end: widget.riskScore / 1000.0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic),
+    _glowAnimation = CurvedAnimation(
+      parent: _controller,
+      curve: const Interval(0.0, 0.4, curve: Curves.easeIn),
     );
+
+    _needleAnimation = Tween<double>(begin: 0, end: widget.riskScore / 1000.0).animate(
+      CurvedAnimation(parent: _controller, curve: const Interval(0.2, 1.0, curve: Curves.easeOutExpo)),
+    );
+
+    _textAnimation = Tween<double>(begin: 0, end: widget.riskScore / 1000.0).animate(
+      CurvedAnimation(parent: _controller, curve: const Interval(0.4, 1.0, curve: Curves.easeOutCubic)),
+    );
+
+    _controller.addListener(() {
+      if ((_needleAnimation.value - _lastHapticValue).abs() > 0.05) {
+        HapticFeedback.selectionClick();
+        _lastHapticValue = _needleAnimation.value;
+      }
+    });
 
     // Stagger slightly so other UI renders first
     Future.delayed(const Duration(milliseconds: 200), () {
-      if (mounted) _controller.forward();
+      if (mounted) {
+        _controller.forward().then((_) {
+        if (mounted) HapticFeedback.mediumImpact();
+      });
+      }
     });
   }
 
@@ -43,8 +67,17 @@ class _AnimatedRiskGaugeState extends State<AnimatedRiskGauge> with SingleTicker
   void didUpdateWidget(covariant AnimatedRiskGauge oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.riskScore != widget.riskScore) {
+      _lastHapticValue = 0.0;
+      _needleAnimation = Tween<double>(begin: 0, end: widget.riskScore / 1000.0).animate(
+        CurvedAnimation(parent: _controller, curve: const Interval(0.2, 1.0, curve: Curves.easeOutExpo)),
+      );
+      _textAnimation = Tween<double>(begin: 0, end: widget.riskScore / 1000.0).animate(
+        CurvedAnimation(parent: _controller, curve: const Interval(0.4, 1.0, curve: Curves.easeOutCubic)),
+      );
       _controller.reset();
-      _controller.forward();
+      _controller.forward().then((_) {
+        if (mounted) HapticFeedback.mediumImpact();
+      });
     }
   }
 
@@ -91,14 +124,20 @@ class _AnimatedRiskGaugeState extends State<AnimatedRiskGauge> with SingleTicker
         children: [
           // Custom Paint Arc
           AnimatedBuilder(
-            animation: _animation,
+            animation: _needleAnimation,
             builder: (context, child) {
-              return CustomPaint(
-                size: const Size(200, 200),
-                painter: _GaugePainter(
-                  progress: _animation.value,
-                  color: color,
-                ),
+              return AnimatedBuilder(
+                animation: _glowAnimation,
+                builder: (context, child) {
+                  return CustomPaint(
+                    size: const Size(200, 200),
+                    painter: _GaugePainter(
+                      progress: _needleAnimation.value,
+                      color: color,
+                      glowOpacity: _glowAnimation.value,
+                    ),
+                  );
+                },
               );
             },
           ),
@@ -108,18 +147,23 @@ class _AnimatedRiskGaugeState extends State<AnimatedRiskGauge> with SingleTicker
             mainAxisSize: MainAxisSize.min,
             children: [
               AnimatedBuilder(
-                animation: _animation,
+                animation: _textAnimation,
                 builder: (context, child) {
-                  return Text(
-                    '${(_animation.value * 1000).toInt()}',
-                    style: TextStyle(
-                      fontSize: 48,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                      shadows: [
-                        Shadow(color: color.withValues(alpha: 0.5), blurRadius: 10),
-                      ],
-                    ),
+                  return AnimatedBuilder(
+                    animation: _glowAnimation,
+                    builder: (context, child) {
+                      return Text(
+                        '${(_textAnimation.value * 1000).toInt()}',
+                        style: TextStyle(
+                          fontSize: 48,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                          shadows: [
+                            Shadow(color: color.withValues(alpha: 0.5 * _glowAnimation.value), blurRadius: 10 * _glowAnimation.value),
+                          ],
+                        ),
+                      );
+                    }
                   );
                 },
               ),
@@ -155,8 +199,9 @@ class _AnimatedRiskGaugeState extends State<AnimatedRiskGauge> with SingleTicker
 class _GaugePainter extends CustomPainter {
   final double progress;
   final Color color;
+  final double glowOpacity;
 
-  _GaugePainter({required this.progress, required this.color});
+  _GaugePainter({required this.progress, required this.color, required this.glowOpacity});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -180,13 +225,30 @@ class _GaugePainter extends CustomPainter {
       bgPaint,
     );
 
+    // Glow track
+    if (glowOpacity > 0) {
+      final glowPaint = Paint()
+        ..color = color.withValues(alpha: 0.4 * glowOpacity)
+        ..strokeWidth = 24
+        ..strokeCap = StrokeCap.round
+        ..style = PaintingStyle.stroke
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8);
+
+      canvas.drawArc(
+        Rect.fromCircle(center: center, radius: radius),
+        startAngle,
+        sweepAngle * progress,
+        false,
+        glowPaint,
+      );
+    }
+
     // Progress track
     final progressPaint = Paint()
       ..color = color
       ..strokeWidth = 16
       ..strokeCap = StrokeCap.round
-      ..style = PaintingStyle.stroke
-      ..maskFilter = const MaskFilter.blur(BlurStyle.solid, 2);
+      ..style = PaintingStyle.stroke;
 
     canvas.drawArc(
       Rect.fromCircle(center: center, radius: radius),
@@ -199,6 +261,6 @@ class _GaugePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _GaugePainter oldDelegate) {
-    return oldDelegate.progress != progress || oldDelegate.color != color;
+    return oldDelegate.progress != progress || oldDelegate.color != color || oldDelegate.glowOpacity != glowOpacity;
   }
 }
