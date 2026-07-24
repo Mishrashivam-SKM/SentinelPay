@@ -1,0 +1,4 @@
+// Feature: auth — Authentication & Onboarding (M3)
+// Clean Architecture: data/models, data/repositories, data/datasources
+//                     domain/entities, domain/repositories, domain/usecases
+//                     presentation/providers, presentation/pages, presentation/widgets
