@@ -1,14 +1,14 @@
 # Next Steps
 
-> **Current Phase**: Entering Milestone 6 (Premium AI Analysis Experience)
+> **Current Phase**: Entering Milestone 7 (Dashboard & Core Journey Integration)
 
 ## Immediate Actions Required (Next Session)
 
-1. **Review & Approve**: Review the M5 Engineering Review (`docs/review/M5_EngineeringReview.md`).
-2. **Begin M6 - Premium AI Analysis Experience**:
-   - Build dynamic risk UI and trace cards.
-   - Connect EngineRiskScore outputs to UI.
-3. **Verify**: Ensure the UI respects the dark mode AMOLED theme and strictly relies on the Engine trace.
+1. **Review & Approve**: Review the M6 Engineering Review (`docs/review/M6_EngineeringReview.md`).
+2. **Begin M7 - Dashboard**:
+   - Build main dashboard UI displaying recent transactions and quick actions.
+   - Integrate `go_router` paths completely from Dashboard -> Scanner -> Analysis -> Dashboard.
+3. **Verify**: Ensure the data flows cleanly from local SQLite across the routing context.
 
 ---
 

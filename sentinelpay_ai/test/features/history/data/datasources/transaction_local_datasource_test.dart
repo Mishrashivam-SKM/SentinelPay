@@ -29,12 +29,16 @@ void main() {
         created_at INTEGER NOT NULL
       )
     ''');
-    
     await database.execute('''
       CREATE TABLE ${DatabaseConfig.transactionsTable} (
         id TEXT PRIMARY KEY,
         upi_id TEXT NOT NULL,
         amount REAL NOT NULL,
+        payee_name TEXT,
+        transaction_note TEXT,
+        transaction_reference TEXT,
+        merchant_category TEXT,
+        currency TEXT NOT NULL DEFAULT 'INR',
         status TEXT NOT NULL,
         timestamp INTEGER NOT NULL,
         risk_analysis_id TEXT,

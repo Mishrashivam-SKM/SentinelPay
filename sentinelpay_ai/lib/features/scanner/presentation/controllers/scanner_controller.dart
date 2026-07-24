@@ -29,29 +29,11 @@ class ScannerController extends _$ScannerController {
       return;
     }
 
-    final upiId = _extractUpiId(barcodeValue);
-    if (upiId == null) {
+    final transaction = _parseUpiPayload(barcodeValue);
+    if (transaction == null) {
       state = const ScannerState.error(message: 'Not a valid UPI QR Code.');
       return;
     }
-
-    // Default amount for MVP (since normally we extract it from the payload or the user enters it later)
-    // To trigger the rules, let's use 10,000 as a standard transfer amount for the demo
-    double amount = 10000.0; 
-    
-    // We can also extract 'am=' from UPI string if present
-    final uri = Uri.tryParse(barcodeValue);
-    if (uri != null && uri.queryParameters.containsKey('am')) {
-       amount = double.tryParse(uri.queryParameters['am']!) ?? amount;
-    }
-
-    final transaction = TransactionEntity(
-      id: const Uuid().v4(),
-      upiId: upiId,
-      amount: amount,
-      status: TransactionStatus.pending,
-      timestamp: DateTime.now(),
-    );
 
     state = ScannerState.processing(transaction: transaction);
 
@@ -61,25 +43,52 @@ class ScannerController extends _$ScannerController {
       
       final result = await engine.analyzeTransaction(transaction);
       
-      // Stop condition states: "Simply return the completed AnalysisResult object."
       state = ScannerState.success(result: result);
     } catch (e) {
       state = ScannerState.error(message: 'Analysis failed: ${e.toString()}');
     }
   }
 
-  String? _extractUpiId(String rawUrl) {
-    if (!rawUrl.toLowerCase().startsWith('upi://pay')) {
-       // Just check if it looks like an email-style UPI
-       if (rawUrl.contains('@')) return rawUrl;
-       return null;
-    }
-    
-    final uri = Uri.tryParse(rawUrl);
-    if (uri == null) return null;
+  TransactionEntity? _parseUpiPayload(String rawUrl) {
+    String? pa, pn, am, tn, tr, mc, cu;
 
-    final pa = uri.queryParameters['pa'];
-    return pa;
+    if (rawUrl.toLowerCase().startsWith('upi://pay')) {
+      final uri = Uri.tryParse(rawUrl);
+      if (uri == null) return null;
+
+      pa = uri.queryParameters['pa'];
+      pn = uri.queryParameters['pn'];
+      am = uri.queryParameters['am'];
+      tn = uri.queryParameters['tn'];
+      tr = uri.queryParameters['tr'];
+      mc = uri.queryParameters['mc'];
+      cu = uri.queryParameters['cu'];
+    } else {
+      // Manual entry fallback validation
+      final isValidUpi = RegExp(r'^[a-zA-Z0-9.\-_]{2,256}@[a-zA-Z]{2,64}$').hasMatch(rawUrl);
+      if (!isValidUpi) return null;
+      pa = rawUrl;
+    }
+
+    if (pa == null || pa.isEmpty) return null;
+
+    double amount = 10000.0; // Default amount for demo
+    if (am != null) {
+      amount = double.tryParse(am) ?? amount;
+    }
+
+    return TransactionEntity(
+      id: const Uuid().v4(),
+      upiId: pa,
+      amount: amount,
+      payeeName: pn,
+      transactionNote: tn,
+      transactionReference: tr,
+      merchantCategory: mc,
+      currency: cu ?? 'INR',
+      status: TransactionStatus.pending,
+      timestamp: DateTime.now(),
+    );
   }
   
   void reset() {

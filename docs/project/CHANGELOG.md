@@ -9,6 +9,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## [Unreleased]
 
 ### Added
+- **M6**: Premium AI Analysis Experience (`AnalysisPage`) with 60fps animations.
+- **M6**: `AnimatedRiskGauge`, `ExplainabilityCard`, `ConfidenceMeter`, and `RiskFactorChips` implementations.
+- **M6**: `AnalysisTimelineView` visualizing layered intelligence processing.
+- **M5 Refinements**: Robust UPI Parsing extracting all standard UPI payload variables natively.
+- **M5 Refinements**: Native `TorchState` reflection correctly reacting to hardware availability in scanner.
+- **M5 Refinements**: Processing locks and camera freeze integration upon successful scans.
+- **M2 Refinements**: `v2` Database Migration successfully capturing extra UPI fields.
 - **M5**: `QRScannerPage` with native `mobile_scanner` integration and haptics.
 - **M5**: `ScannerController` Riverpod implementation for state handling.
 - **M5**: AI Processing fallback UI and UPI ID extraction.

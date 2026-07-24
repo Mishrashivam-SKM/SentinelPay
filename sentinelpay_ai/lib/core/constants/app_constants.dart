@@ -10,7 +10,7 @@ class AppConstants {
 
   // Database Configuration
   static const String databaseName = 'sentinelpay.db';
-  static const int databaseVersion = 1;
+  static const int databaseVersion = 2;
 
   // Authentication
   static const Duration authTimeout = Duration(minutes: 5);

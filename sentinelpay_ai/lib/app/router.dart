@@ -8,6 +8,8 @@ import '../features/auth/presentation/pages/splash_page.dart';
 import '../features/auth/presentation/pages/onboarding_page.dart';
 import '../features/auth/presentation/pages/auth_page.dart';
 import '../features/scanner/presentation/pages/qr_scanner_page.dart';
+import '../features/analysis/presentation/pages/analysis_page.dart';
+import '../features/analysis/domain/entities/risk_analysis_entity.dart';
 
 class AppRouter {
   AppRouter._();
@@ -148,10 +150,16 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRouter.analysis,
-        pageBuilder: (context, state) => AppRouter._fadeRoute(
-          const _PlaceholderPage(title: 'Risk Analysis'),
-          state.pageKey,
-        ),
+        pageBuilder: (context, state) {
+          final analysis = state.extra as RiskAnalysisEntity?;
+          if (analysis == null) {
+            return AppRouter._fadeRoute(const _ErrorRoutePage(), state.pageKey);
+          }
+          return AppRouter._fadeRoute(
+            AnalysisPage(analysis: analysis),
+            state.pageKey,
+          );
+        },
       ),
       GoRoute(
         path: AppRouter.history,

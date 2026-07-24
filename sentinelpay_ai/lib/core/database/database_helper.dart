@@ -70,11 +70,17 @@ class DatabaseHelper {
             ''');
           },
         ),
-        // Future migrations can simply be appended here, e.g.:
-        // Migration(
-        //   targetVersion: 2,
-        //   execute: (db) async { ... }
-        // ),
+        Migration(
+          targetVersion: 2,
+          execute: (db) async {
+            final database = db as sql.Database;
+            await database.execute('ALTER TABLE ${DatabaseConfig.transactionsTable} ADD COLUMN payee_name TEXT');
+            await database.execute('ALTER TABLE ${DatabaseConfig.transactionsTable} ADD COLUMN transaction_note TEXT');
+            await database.execute('ALTER TABLE ${DatabaseConfig.transactionsTable} ADD COLUMN transaction_reference TEXT');
+            await database.execute('ALTER TABLE ${DatabaseConfig.transactionsTable} ADD COLUMN merchant_category TEXT');
+            await database.execute('ALTER TABLE ${DatabaseConfig.transactionsTable} ADD COLUMN currency TEXT NOT NULL DEFAULT "INR"');
+          },
+        ),
       ];
 
   Future<void> close() async {

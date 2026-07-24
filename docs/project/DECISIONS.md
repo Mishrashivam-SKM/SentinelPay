@@ -35,6 +35,7 @@ This document records all significant architectural and implementation decisions
 | ADR-009 | SQLite + SQLCipher for Local Storage | ACCEPTED | 2026-07-24 |
 | ADR-010 | Supabase Free for Community Data | ACCEPTED | 2026-07-24 |
 | ADR-011 | Routing Architecture Migration (go_router) | ACCEPTED | 2026-07-24 |
+| ADR-012 | Premium Analysis UI & Explainability Components | ACCEPTED | 2026-07-24 |
 
 ---
 
@@ -463,7 +464,28 @@ Migrate the routing layer to `go_router`.
 
 ---
 
-## Future Decisions to Document
+## ADR-012: Premium Analysis UI & Explainability Components
+
+**Date**: 2026-07-24  
+**Status**: ACCEPTED  
+**Deciders**: Principal Frontend Engineer & Design Lead
+
+### Context
+For Milestone 6 (Premium AI Analysis Experience), the UI needed to vividly display layered intelligence outputs from the Fraud Engine while maintaining a strict 60fps performance and AMOLED-friendly footprint.
+
+### Decision
+- **UPI Payload Parsing**: Standardized on full URI query parsing (via `Uri.tryParse`) extracting all parameters (`pa`, `pn`, `am`, etc.) instead of naive Regex to guarantee interoperability across different bank QR codes.
+- **Explainability Surface**: Built independent, decoupled Riverpod-powered UI widgets (`ExplainabilityCard`, `RiskFactorChips`, `ConfidenceMeter`) reading strictly from the `RiskExplanation` payload.
+- **Animations**: Selected Flutter's built-in `TweenAnimationBuilder` over complex third-party animation engines (like Rive) to maintain control over performance rendering on lower-end Android devices while achieving the premium "Apple Wallet" vibe.
+
+### Consequences
+**Positive**:
+- ✅ Zero external dependencies added for animations.
+- ✅ Extracted UPI fields immediately available for the ML feature vectors.
+- ✅ Strict architectural boundary maintenance (Presentation stays purely reactive).
+
+**Negative**:
+- ⚠️ Custom painters and implicit animations required slightly higher UI boilerplate.
 
 - Backend deployment configuration (when implemented)
 - CI/CD pipeline specifics (when implemented)

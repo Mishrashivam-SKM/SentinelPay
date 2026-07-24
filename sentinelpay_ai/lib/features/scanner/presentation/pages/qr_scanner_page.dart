@@ -45,16 +45,16 @@ class _QRScannerPageState extends ConsumerState<QRScannerPage> with SingleTicker
   void _onDetect(BarcodeCapture capture) {
     final state = ref.read(scannerControllerProvider);
     
-    // Check if we are already processing
     state.maybeWhen(
       scanning: () {
         final List<Barcode> barcodes = capture.barcodes;
         if (barcodes.isNotEmpty && barcodes.first.rawValue != null) {
           HapticFeedback.heavyImpact();
+          _cameraController.stop(); // Freeze camera
           ref.read(scannerControllerProvider.notifier).processBarcode(barcodes.first.rawValue!);
         }
       },
-      orElse: () {}, // Ignore scans if already processing or success
+      orElse: () {},
     );
   }
 
@@ -106,10 +106,21 @@ class _QRScannerPageState extends ConsumerState<QRScannerPage> with SingleTicker
                   ),
                 ),
                 onPressed: () {
-                  Navigator.pop(context);
-                  if (_upiController.text.isNotEmpty) {
-                    ref.read(scannerControllerProvider.notifier).processBarcode(_upiController.text);
+                  final text = _upiController.text.trim();
+                  if (text.isEmpty) {
+                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Please enter a UPI ID')));
+                    return;
                   }
+                  
+                  final isValidUpi = RegExp(r'^[a-zA-Z0-9.\-_]{2,256}@[a-zA-Z]{2,64}$').hasMatch(text);
+                  if (!isValidUpi) {
+                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Invalid format. Example: name@bank')));
+                    return;
+                  }
+                  
+                  Navigator.pop(context);
+                  _cameraController.stop(); // Freeze camera
+                  ref.read(scannerControllerProvider.notifier).processBarcode(text);
                 },
                 child: const Text('Analyze'),
               ),
@@ -125,25 +136,15 @@ class _QRScannerPageState extends ConsumerState<QRScannerPage> with SingleTicker
   Widget build(BuildContext context) {
     final scannerState = ref.watch(scannerControllerProvider);
 
-    // Watch for success to trigger navigation or return
+    // Watch for success to trigger navigation
     ref.listen<ScannerState>(scannerControllerProvider, (previous, next) {
       next.maybeWhen(
         success: (result) {
-           // As per instructions: "Do NOT display the Analysis UI. Simply return the completed AnalysisResult object."
-           // Wait, usually the page shouldn't return it via pop if there's no caller, but here it says "return the completed AnalysisResult object"
-           // Let's pop with the result, or since there is no M6 yet, we just show a success dialog and stop.
-           showDialog(context: context, builder: (_) => AlertDialog(
-             title: const Text('Analysis Complete'),
-             content: Text('Risk Score: ${result.riskScore}\nLevel: ${result.riskLevel.name}'),
-             actions: [
-                TextButton(onPressed: () {
-                  Navigator.pop(context); // Dialog
-                  ref.read(scannerControllerProvider.notifier).reset();
-                }, child: const Text('Scan Again'))
-             ],
-           ));
+           HapticFeedback.heavyImpact();
+           context.pushReplacement('/analysis', extra: result);
         },
         error: (msg) {
+           _cameraController.start(); // unfreeze camera
            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
            ref.read(scannerControllerProvider.notifier).reset();
         },
@@ -199,9 +200,20 @@ class _QRScannerPageState extends ConsumerState<QRScannerPage> with SingleTicker
                         'Scan to Pay securely',
                         style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
                       ),
-                      IconButton(
-                        icon: const Icon(Icons.flash_on, color: Colors.white),
-                        onPressed: () => _cameraController.toggleTorch(),
+                      ValueListenableBuilder(
+                        valueListenable: _cameraController,
+                        builder: (context, state, child) {
+                          if (state.torchState == TorchState.unavailable) {
+                            return const SizedBox.shrink();
+                          }
+                          return IconButton(
+                            icon: Icon(
+                              state.torchState == TorchState.on ? Icons.flash_on : Icons.flash_off,
+                              color: state.torchState == TorchState.on ? AppColors.primary : Colors.white,
+                            ),
+                            onPressed: () => _cameraController.toggleTorch(),
+                          );
+                        },
                       ),
                     ],
                   ),
@@ -258,23 +270,33 @@ class _QRScannerPageState extends ConsumerState<QRScannerPage> with SingleTicker
                         ),
                       ),
                       
-                      // Processing overlay
+                      // Processing lock overlay
                       scannerState.maybeWhen(
-                        processing: (_) => Container(
-                          width: 250,
-                          height: 250,
-                          decoration: BoxDecoration(
-                            color: Colors.black87,
-                            borderRadius: BorderRadius.circular(24),
-                          ),
-                          child: const Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              CircularProgressIndicator(color: AppColors.primary),
-                              SizedBox(height: 16),
-                              Text('AI Analysis running...', style: TextStyle(color: Colors.white)),
-                            ],
-                          ),
+                        processing: (_) => TweenAnimationBuilder<double>(
+                          tween: Tween(begin: 0.0, end: 1.0),
+                          duration: const Duration(milliseconds: 300),
+                          builder: (context, value, child) {
+                            return Container(
+                              width: 250,
+                              height: 250,
+                              decoration: BoxDecoration(
+                                color: Colors.black.withValues(alpha: 0.8 * value),
+                                borderRadius: BorderRadius.circular(24),
+                                border: Border.all(color: AppColors.primary.withValues(alpha: value), width: 4 * value),
+                              ),
+                              child: Opacity(
+                                opacity: value,
+                                child: const Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(Icons.lock_outline, color: AppColors.primary, size: 48),
+                                    SizedBox(height: 16),
+                                    Text('AI Analysis running...', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                                  ],
+                                ),
+                              ),
+                            );
+                          },
                         ),
                         orElse: () => const SizedBox.shrink(),
                       ),
